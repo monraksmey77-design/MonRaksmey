@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App with Undo</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .box {
+            width: 500px;
+            min-height: 500px;
+            border-radius: 10px;
+            box-shadow: 1px 11px 22px #ccc;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        #todo_list {
+            list-style: none;
+            padding: 0;
+        }
+
+        #todo_list li {
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* #todo_list li span {
+            text-align: center;
+            width: 100%;
+        } */
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<center>
+    <div class="box">
+        <label>Todo:</label>
+        <input id="todo_input" type="text" placeholder="Enter your todo">
+        <input type="button" value="Add" id="btn_add">
+        <hr>
+
+        <ul id="todo_list"></ul>
+    </div>
+</center>
+
+<script>
+    let todo_arr = [];
+    let nextId = 1;
+
+    let todo_list = document.getElementById("todo_list");
+    let btn_add = document.getElementById("btn_add");
+    let todo_input = document.getElementById("todo_input");
+
+    let status = "add";
+    let global_index = -1;
+
+    function renderTodolist() {
+        let html = "";
+
+        for (let item of todo_arr) {
+            let task_name = `<strong>${item.id}.</strong> ${item.task}`;
+            let btn_action = `<button onclick="toggleDone(${item.id})">✅</button>`;
+
+            if (item.isDone) {
+                task_name = `<del><strong>${item.id}.</strong> ${item.task}</del>`;
+                btn_action = `<button onclick="toggleDone(${item.id})">↩️</button>`;
+            }
+
+            html += `
+                <li>
+                    <span>${task_name}</span>
+                    ${btn_action}
+                    <button onclick="getEdit(${item.id})">📑</button>
+                    <button onclick="deleteTodo(${item.id})">❌</button>
+                </li>
+            `;
+        }
+
+        todo_list.innerHTML = html;
+    }
+
+
+    btn_add.addEventListener("click", function () {
+        let todo_text = todo_input.value.trim();
+
+        if (todo_text === "") {
+            alert("Please enter your todo");
+            todo_input.focus();
+            return;
+        }
+
+        for (let item of todo_arr) {
+            if (item.task === todo_text && status === "add") {
+                alert("This task already exists!");
+                return;
+            }
+        }
+
+        if (status === "add") {
+            todo_arr.push({
+                id: nextId++,
+                task: todo_text,
+                isDone: false
+            });
+        } else {
+            todo_arr[global_index].task = todo_text;
+        }
+
+        renderTodolist();
+        clearForm();
+    });
+
+
+    todo_input.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            btn_add.click();
+        }
+    });
+
+   function deleteTodo(id) {
+    let index = -1;
+
+    for (let i = 0; i < todo_arr.length; i++) {
+        if (todo_arr[i].id === id) {
+            index = i;
+            break;
+        }
+    }
+
+    if (index === -1) return;
+
+    if (confirm("Are you sure to delete this?")) {
+        todo_arr.splice(index, 1);
+        renderTodolist(); // ✅ re-render UI
+    }
+}
+
+     function getEdit(id) {
+        for (let i = 0; i < todo_arr.length; i++) {
+            if (todo_arr[i].id === id) {
+                todo_input.value = todo_arr[i].task;
+                status = "edit";
+                btn_add.value = "Edit";
+                global_index = i;
+                break;
+            }
+        }
+    }
+    
+
+    function toggleDone(id) {
+        for (let i = 0; i < todo_arr.length; i++) {
+            if (todo_arr[i].id === id) {
+                todo_arr[i].isDone = !todo_arr[i].isDone; // toggle
+                break;
+            }
+        }
+        renderTodolist();
+    }
+
+  
+    function clearForm() {
+        todo_input.value = "";
+        todo_input.focus();
+        status = "add";
+        btn_add.value = "Add";
+        global_index = -1;
+    }
+</script>
+
+</body>
+</html>
